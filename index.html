@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BR MIL | Minecraft</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--red:#c4161c;--dark:#120202;--border:#7a0f12}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Press Start 2P',cursive;background:repeating-linear-gradient(45deg,#1a0303 0,#1a0303 20px,#2a0505 20px,#2a0505 40px);color:#fff}
+header{background:linear-gradient(90deg,#8b0000,#ff2b2b);padding:20px;text-align:center;border-bottom:4px solid var(--border);box-shadow:inset 0 -6px 0 #400000}
+header h1{margin:0;font-size:18px;text-shadow:2px 2px 0 #400000}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;background:#160404;padding:10px;border-bottom:3px solid var(--border)}
+nav button{font-family:'Press Start 2P';background:var(--red);border:2px solid #ff9a9a;color:#fff;padding:10px;cursor:pointer;box-shadow:0 4px 0 #400000}
+nav button:hover{transform:translateY(-2px)}
+section{display:none;padding:20px;max-width:1100px;margin:auto}
+section.active{display:block}
+.box{background:repeating-linear-gradient(45deg,#2f2f2f 0,#2f2f2f 10px,#242424 10px,#242424 20px);border:3px solid var(--border);padding:18px;margin-bottom:20px;box-shadow:0 6px 0 #400000}
+h2{font-size:13px;color:#ff9a9a}
+input{width:100%;padding:10px;font-family:'Press Start 2P'}
+button{font-family:'Press Start 2P'}
+.store-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.store-item{background:#242424;border:3px solid var(--border);padding:15px;text-align:center;box-shadow:0 5px 0 #400000}
+.icon{font-size:34px;animation:float 2s infinite}
+@keyframes float{50%{transform:translateY(-5px)}}
+.vip-badge{display:inline-block;margin-top:8px;padding:6px 10px;background:linear-gradient(90deg,#ffd700,#ff9f00);color:#000;border:2px solid #aa6f00;font-size:9px}
+.hp{height:14px;background:#400000;border:2px solid #200000;margin:6px 0}
+.hp span{display:block;height:100%;background:#ff2b2b}
+@media(max-width:600px){header h1{font-size:14px}nav button{font-size:9px}}
+</style>
+</head>
+<body>
+<header><h1>🔥 BR MIL | SERVIDOR MINECRAFT 🔥</h1></header>
+<nav>
+<button onclick="openTab('menu')">Menu</button>
+<button onclick="openTab('login')">Login</button>
+<button onclick="openTab('store')">Loja</button>
+<button onclick="openTab('cart')">Carrinho</button>
+<button onclick="openTab('recent')">Compras</button>
+<button onclick="openTab('rules')">Regras</button>
+</nav>
+<section id="menu" class="active">
+<div class="box"><h2>Perfil</h2><p>Nick: <span id="profileNick">Nenhum</span></p><p>VIP: <span id="vipStatus">Nenhum</span></p><div id="vipBadge"></div><div class="hp"><span style="width:80%"></span></div><p>Nível: 23</p></div>
+</section>
+<section id="login"><div class="box"><h2>Login</h2><input id="nickInput" placeholder="Nick Minecraft"><button onclick="login()">Entrar</button><p id="loginMsg"></p></div></section>
+<section id="store"><div class="box"><h2>Loja</h2><div class="store-grid"><div class="store-item"><span class="icon">💎</span><p>VIP PLUS</p><button onclick="addItem('VIP PLUS')">Adicionar</button></div><div class="store-item"><span class="icon">🔥</span><p>VIP FURIOSY</p><button onclick="addItem('VIP FURIOSY')">Adicionar</button></div></div></div></section>
+<section id="cart"><div class="box"><h2>Carrinho</h2><ul id="cartList"></ul><button onclick="checkout()">Finalizar (PIX)</button></div></section>
+<section id="recent"><div class="box"><h2>Compras Recentes</h2><ul id="recentList"></ul></div></section>
+<section id="rules"><div class="box"><h2>Regras</h2><p>Respeito, sem hacks, sem spam.</p></div></section>
+<script>
+let users=JSON.parse(localStorage.getItem('users'))||[];
+let loggedUser=localStorage.getItem('loggedUser');
+let cart=[];
+let recent=JSON.parse(localStorage.getItem('recent'))||[];
+if(loggedUser)updateProfile();
+function openTab(id){document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function login(){let n=nickInput.value.trim();if(!n)return;if(users.includes(n)){loginMsg.innerText='Nick já usado';return;}users.push(n);localStorage.setItem('users',JSON.stringify(users));localStorage.setItem('loggedUser',n);loggedUser=n;updateProfile();openTab('menu')}
+function addItem(i){if(!loggedUser){alert('Faça login');return;}cart.push(i);renderCart();openTab('cart')}
+function renderCart(){cartList.innerHTML='';cart.forEach((i,x)=>{let li=document.createElement('li');li.innerHTML=i;cartList.appendChild(li)})}
+function checkout(){if(cart.length==0)return;let vip=cart.includes('VIP FURIOSY')?'VIP FURIOSY':'VIP PLUS';localStorage.setItem('vip_'+loggedUser,vip);recent.push(loggedUser+': '+cart.join(', '));localStorage.setItem('recent',JSON.stringify(recent));cart=[];renderRecent();updateProfile();alert('PIX: 6a3a0a74-346a-4543-8af9-a33441c1384c')}
+function renderRecent(){recentList.innerHTML='';recent.forEach(r=>{let li=document.createElement('li');li.innerText=r;recentList.appendChild(li)})}
+function updateProfile(){profileNick.innerText=loggedUser;let v=localStorage.getItem('vip_'+loggedUser);vipStatus.innerText=v||'Nenhum';vipBadge.innerHTML=v?'<span class=vip-badge>'+v+'</span>':''}
+renderRecent();
+</script>
+</body>
+</html>
